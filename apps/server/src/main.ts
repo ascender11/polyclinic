@@ -13,6 +13,7 @@ async function bootstrap() {
   const rawConfig = {
     PORT: configService.get('PORT'),
     FRONTEND_URL: configService.get('FRONTEND_URL'),
+    JWT_SECRET: configService.get('JWT_SECRET'),
   };
 
   const config = appConfigSchema.parse(rawConfig);
