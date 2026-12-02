@@ -51,7 +51,7 @@ const SidebarContent = ({ onNavigate }: { onNavigate: () => void }) => (
 
 export const Sidebar = ({ isOpen, onClose }: SidebarProps) => (
   <>
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white lg:flex">
       <SidebarContent onNavigate={() => undefined} />
     </aside>
 

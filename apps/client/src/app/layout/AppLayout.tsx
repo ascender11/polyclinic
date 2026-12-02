@@ -3,15 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 
 import { Sidebar } from '@/widgets/sidebar';
 
-import { routes } from '@/shared/config';
-
-export const PAGE_TITLES: Record<string, string> = {
-  [routes.home]: 'Главная',
-  [routes.doctors]: 'Врачи',
-  [routes.patients]: 'Пациенты',
-  [routes.appointments]: 'Приёмы',
-  [routes.diagnoses]: 'Диагнозы',
-};
+import { PAGE_TITLES } from './model/constants';
 
 export const AppLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
