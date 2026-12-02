@@ -7,4 +7,6 @@ export const routes = {
   patients: '/patients',
   appointments: '/appointments',
   diagnoses: '/diagnoses',
+  login: '/login',
+  register: '/register',
 };

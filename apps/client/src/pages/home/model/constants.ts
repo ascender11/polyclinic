@@ -4,7 +4,7 @@ export const HOME_SECTIONS = [
   {
     title: 'Врачи',
     description: 'Управление врачами, специальностями и категориями.',
-    path: routes.doctors,
+    path: routes.doctors.root,
     icon: '✚',
   },
   {
