@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import type { Doctor } from '@/entities/doctor';
 import { DoctorCategoryBadge } from '@/entities/doctor';
 import { DeleteDoctorButton } from '@/features/delete-doctor';
@@ -28,8 +30,15 @@ export const DoctorsTable = ({
     {
       key: 'fullName',
       header: 'Врач',
-      cell: (doctor) => doctor.fullName,
-      cellClassName: 'font-medium text-slate-900',
+      cell: (doctor) => (
+        <Link
+          to={`/doctors/${doctor.id}`}
+          className="font-medium text-blue-600 transition hover:text-blue-700 hover:underline"
+        >
+          {doctor.fullName}
+        </Link>
+      ),
+      cellClassName: 'text-slate-900',
     },
     {
       key: 'specialty',

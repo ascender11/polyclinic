@@ -3,6 +3,8 @@ import { Outlet, useLocation } from 'react-router';
 
 import { Sidebar } from '@/widgets/sidebar';
 
+import { routes } from '@/shared/config';
+
 import { PAGE_TITLES } from './model/constants';
 
 export const AppLayout = () => {
@@ -13,7 +15,9 @@ export const AppLayout = () => {
     setIsMenuOpen(false);
   }, [location.pathname]);
 
-  const pageTitle = PAGE_TITLES[location.pathname] ?? 'Поликлиника';
+  const pageTitle = location.pathname.startsWith(`${routes.doctors.root}/`)
+    ? 'Профиль врача'
+    : (PAGE_TITLES[location.pathname] ?? 'Поликлиника');
 
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
