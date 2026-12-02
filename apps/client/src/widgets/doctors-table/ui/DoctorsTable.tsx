@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 
 import type { Doctor } from '@/entities/doctor';
 import { DoctorCategoryBadge } from '@/entities/doctor';
-import { DeleteDoctorButton } from '@/features/delete-doctor';
+import { DeleteDoctorButton } from '@/features/doctor/delete-doctor';
 
 import type { DataTableColumn } from '@/shared/ui/data-table';
 import { DataTable } from '@/shared/ui/data-table';

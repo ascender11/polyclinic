@@ -1,5 +1,5 @@
 import type { Appointment } from '@/entities/appointment';
-import { DeleteAppointmentButton } from '@/features/delete-appointment';
+import { DeleteAppointmentButton } from '@/features/appointment/delete-appointment';
 
 import type { DataTableColumn } from '@/shared/ui/data-table';
 import { DataTable } from '@/shared/ui/data-table';

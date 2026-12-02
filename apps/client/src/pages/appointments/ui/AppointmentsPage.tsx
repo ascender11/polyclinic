@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import type { Appointment } from '@/entities/appointment';
-import { useDeleteAppointment } from '@/features/delete-appointment';
-import { SaveAppointmentDialog } from '@/features/save-appointment';
+import { useDeleteAppointment } from '@/features/appointment/delete-appointment';
+import { SaveAppointmentDialog } from '@/features/appointment/save-appointment';
 import { AppointmentsTableWidget } from '@/widgets/appointments-table';
 
 export const AppointmentsPage = () => {

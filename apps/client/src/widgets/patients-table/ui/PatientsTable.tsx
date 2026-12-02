@@ -1,6 +1,6 @@
 import type { Patient } from '@/entities/patient';
 import { genderLabels } from '@/entities/patient';
-import { DeletePatientButton } from '@/features/delete-patient';
+import { DeletePatientButton } from '@/features/patient/delete-patient';
 
 import type { DataTableColumn } from '@/shared/ui/data-table';
 import { DataTable } from '@/shared/ui/data-table';

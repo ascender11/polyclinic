@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import type { Patient } from '@/entities/patient';
-import { useDeletePatient } from '@/features/delete-patient';
-import { SavePatientDialog } from '@/features/save-patient';
+import { useDeletePatient } from '@/features/patient/delete-patient';
+import { SavePatientDialog } from '@/features/patient/save-patient';
 import { PatientsTableWidget } from '@/widgets/patients-table';
 
 export const PatientsPage = () => {

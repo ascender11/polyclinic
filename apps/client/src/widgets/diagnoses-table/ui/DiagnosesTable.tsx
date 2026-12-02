@@ -1,5 +1,5 @@
 import type { Diagnosis } from '@/entities/diagnosis';
-import { DeleteDiagnosisButton } from '@/features/delete-diagnosis';
+import { DeleteDiagnosisButton } from '@/features/diagnosis/delete-diagnosis';
 
 import type { DataTableColumn } from '@/shared/ui/data-table';
 import { DataTable } from '@/shared/ui/data-table';

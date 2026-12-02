@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import type { Diagnosis } from '@/entities/diagnosis';
-import { useDeleteDiagnosis } from '@/features/delete-diagnosis';
-import { SaveDiagnosisDialog } from '@/features/save-diagnosis';
+import { useDeleteDiagnosis } from '@/features/diagnosis/delete-diagnosis';
+import { SaveDiagnosisDialog } from '@/features/diagnosis/save-diagnosis';
 import { DiagnosesTableWidget } from '@/widgets/diagnoses-table';
 
 export const DiagnosesPage = () => {
