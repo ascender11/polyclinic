@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import bcrypt from 'bcrypt';
 
 import { PrismaPg } from '@prisma/adapter-pg';
 
@@ -13,6 +14,24 @@ if (!connectionString) {
 const adapter = new PrismaPg({ connectionString });
 
 const prisma = new PrismaClient({ adapter });
+
+const users = [
+  {
+    email: 'admin@polyclinic.local',
+    password: 'Admin123!',
+    role: 'ADMIN',
+  },
+  {
+    email: 'doctor@polyclinic.local',
+    password: 'Doctor123!',
+    role: 'DOCTOR',
+  },
+  {
+    email: 'registrar@polyclinic.local',
+    password: 'Registrar123!',
+    role: 'REGISTRAR',
+  },
+] as const;
 
 const doctors = [
   { fullName: 'Иванов Сергей Петрович', specialty: 'Терапевт', category: 'FIRST' },
@@ -153,6 +172,23 @@ const purposes = [
 const discounts = [0, 0, 5, 10, 15, 20];
 
 async function seed() {
+  for (const user of users) {
+    const passwordHash = await bcrypt.hash(user.password, 12);
+
+    await prisma.user.upsert({
+      where: { email: user.email },
+      create: {
+        email: user.email,
+        passwordHash,
+        role: user.role,
+      },
+      update: {
+        passwordHash,
+        role: user.role,
+      },
+    });
+  }
+
   await prisma.$transaction([
     prisma.appointment.deleteMany(),
     prisma.diagnosis.deleteMany(),
@@ -222,6 +258,7 @@ async function seed() {
   const total = createdDoctors.length + createdPatients.length + createdDiagnoses.length + appointmentsData.length;
 
   console.log('Database seeded successfully');
+  console.log(`Users: ${users.length}`);
   console.log(`Doctors: ${createdDoctors.length}`);
   console.log(`Patients: ${createdPatients.length}`);
   console.log(`Diagnoses: ${createdDiagnoses.length}`);
