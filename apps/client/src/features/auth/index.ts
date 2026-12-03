@@ -22,6 +22,7 @@ export type {
   ResetPasswordInput,
 } from './model/types';
 export { useForgotPassword } from './model/use-forgot-password';
+export { useLogout } from './model/use-logout';
 export { useResetPassword } from './model/use-reset-password';
 export { ForgotPasswordForm } from './ui/ForgotPasswordForm';
 export { LoginForm } from './ui/LoginForm';

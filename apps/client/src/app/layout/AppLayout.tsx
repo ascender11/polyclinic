@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 
 import { Sidebar } from '@/widgets/sidebar';
+import { UserProfile } from '@/widgets/user-profile';
 
 import { routes } from '@/shared/config';
 
@@ -41,9 +42,7 @@ export const AppLayout = () => {
             </div>
           </div>
 
-          <div className="flex size-10 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700">
-            П
-          </div>
+          <UserProfile />
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-8 sm:py-8">

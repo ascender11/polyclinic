@@ -40,7 +40,3 @@ export const ForgotPasswordResponseSchema = z.object({
 export const MessageResponseSchema = z.object({
   message: z.string(),
 });
-
-export type LoginInput = z.infer<typeof LoginSchema>;
-export type RegisterInput = z.infer<typeof RegisterSchema>;
-export type AuthResponse = z.infer<typeof AuthResponseSchema>;
