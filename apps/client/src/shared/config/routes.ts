@@ -9,4 +9,6 @@ export const routes = {
   diagnoses: '/diagnoses',
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
 };

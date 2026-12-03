@@ -1,6 +1,8 @@
 import { type SubmitEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { routes } from '@/shared/config';
+
 import { useLogin } from '../model/use-login';
 
 export const LoginForm = () => {
@@ -52,6 +54,12 @@ export const LoginForm = () => {
           placeholder="Введите пароль"
           className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 hover:border-gray-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
         />
+
+        <div className="flex justify-end">
+          <Link to={routes.forgotPassword} className="text-sm text-gray-500 transition hover:text-blue-600">
+            Забыли пароль?
+          </Link>
+        </div>
       </div>
 
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}

@@ -1,6 +1,8 @@
 import { type SubmitEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { routes } from '@/shared/config';
+
 import { useRegister } from '../model/use-register';
 
 export const RegisterForm = () => {
@@ -62,6 +64,11 @@ export const RegisterForm = () => {
           placeholder="Не менее 8 символов"
           className="rounded-lg border border-gray-300 px-3 py-2.5 transition outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
+        <div className="flex justify-end">
+          <Link to={routes.forgotPassword} className="text-sm text-gray-500 transition hover:text-blue-600">
+            Забыли пароль?
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-col gap-1.5">

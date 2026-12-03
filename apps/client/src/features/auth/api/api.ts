@@ -1,6 +1,15 @@
 import { axiosInstance } from '@/shared/api';
 
-import { AuthResponseSchema, LoginSchema, RefreshTokenSchema, RegisterSchema } from '../model/contracts';
+import {
+  AuthResponseSchema,
+  ForgotPasswordResponseSchema,
+  ForgotPasswordSchema,
+  LoginSchema,
+  MessageResponseSchema,
+  RefreshTokenSchema,
+  RegisterSchema,
+  ResetPasswordSchema,
+} from '../model/contracts';
 
 export const authApi = {
   async login(input: unknown) {
@@ -28,5 +37,19 @@ export const authApi = {
     const payload = RefreshTokenSchema.parse({ refreshToken });
 
     await axiosInstance.post('/auth/logout', payload);
+  },
+
+  async forgotPassword(email: string) {
+    const payload = ForgotPasswordSchema.parse({ email });
+    const { data } = await axiosInstance.post('/auth/forgot-password', payload);
+
+    return ForgotPasswordResponseSchema.parse(data);
+  },
+
+  async resetPassword(token: string, newPassword: string) {
+    const payload = ResetPasswordSchema.parse({ token, newPassword });
+    const { data } = await axiosInstance.post('/auth/reset-password', payload);
+
+    return MessageResponseSchema.parse(data);
   },
 };
