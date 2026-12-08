@@ -1,5 +1,8 @@
-import type { Doctor, DoctorCategory } from '@/entities/doctor';
-import { doctorCategories, doctorCategoryConfig } from '@/entities/doctor';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+
+import type { CreateDoctorInput, Doctor } from '@/entities/doctor';
+import { CreateDoctorSchema, doctorCategories, doctorCategoryConfig } from '@/entities/doctor';
 
 import { DOCTOR_FORM_LABELS } from '../model/constants';
 import { useSaveDoctor } from '../model/use-save-doctor';
@@ -14,12 +17,25 @@ const fieldClassName =
   'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10';
 
 export const SaveDoctorDialog = ({ doctor, onClose, onSaved }: SaveDoctorDialogProps) => {
-  const { values, errors, submitError, isSubmitting, updateField, submit } = useSaveDoctor({ doctor, onSaved });
+  const { submit, submitError, isSubmitting } = useSaveDoctor({ doctor, onSaved });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CreateDoctorInput>({
+    resolver: zodResolver(CreateDoctorSchema),
+    defaultValues: {
+      fullName: doctor?.fullName ?? '',
+      specialty: doctor?.specialty ?? '',
+      category: doctor?.category ?? 'THIRD',
+    },
+  });
 
   const isEditing = doctor !== null;
 
-  const handleSubmit = async () => {
-    const isSaved = await submit();
+  const handleSave = async (values: CreateDoctorInput) => {
+    const isSaved = await submit(values);
 
     if (isSaved) {
       onClose();
@@ -41,27 +57,19 @@ export const SaveDoctorDialog = ({ doctor, onClose, onSaved }: SaveDoctorDialogP
           <p className="mt-1 text-sm text-slate-500">Заполните информацию о медицинском специалисте.</p>
         </div>
 
-        <form
-          className="space-y-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleSubmit();
-          }}
-        >
+        <form className="space-y-5" onSubmit={handleSubmit(handleSave)}>
           <div>
             <label htmlFor="doctor-full-name" className="mb-2 block text-sm font-medium text-slate-700">
               {DOCTOR_FORM_LABELS.fullName}
             </label>
             <input
               id="doctor-full-name"
-              value={values.fullName}
-              onChange={(event) => updateField('fullName', event.target.value)}
+              {...register('fullName')}
               placeholder={DOCTOR_FORM_LABELS.fullNamePlaceholder}
               className={fieldClassName}
               maxLength={120}
-              required
             />
-            {errors.fullName && <p className="mt-1.5 text-sm text-red-600">{errors.fullName}</p>}
+            {errors.fullName && <p className="mt-1.5 text-sm text-red-600">{errors.fullName.message}</p>}
           </div>
 
           <div>
@@ -70,26 +78,19 @@ export const SaveDoctorDialog = ({ doctor, onClose, onSaved }: SaveDoctorDialogP
             </label>
             <input
               id="doctor-specialty"
-              value={values.specialty}
-              onChange={(event) => updateField('specialty', event.target.value)}
+              {...register('specialty')}
               placeholder={DOCTOR_FORM_LABELS.specialtyPlaceholder}
               className={fieldClassName}
               maxLength={100}
-              required
             />
-            {errors.specialty && <p className="mt-1.5 text-sm text-red-600">{errors.specialty}</p>}
+            {errors.specialty && <p className="mt-1.5 text-sm text-red-600">{errors.specialty.message}</p>}
           </div>
 
           <div>
             <label htmlFor="doctor-category" className="mb-2 block text-sm font-medium text-slate-700">
               {DOCTOR_FORM_LABELS.category}
             </label>
-            <select
-              id="doctor-category"
-              value={values.category}
-              onChange={(event) => updateField('category', event.target.value as DoctorCategory)}
-              className={fieldClassName}
-            >
+            <select id="doctor-category" {...register('category')} className={fieldClassName}>
               {doctorCategories.map((category) => (
                 <option key={category} value={category}>
                   {doctorCategoryConfig[category].label}

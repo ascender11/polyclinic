@@ -1,21 +1,30 @@
-import { type SubmitEvent, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 
 import { routes } from '@/shared/config';
 
+import { LoginSchema } from '../model/contracts';
 import { useLogin } from '../model/use-login';
 
 export const LoginForm = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-
   const navigate = useNavigate();
   const { login, isLoading, error } = useLogin();
 
-  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(LoginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
 
-    const success = await login(email, password);
+  const onSubmit = async (values: { email: string; password: string }) => {
+    const success = await login(values.email, values.password);
 
     if (success) {
       navigate('/', { replace: true });
@@ -23,7 +32,7 @@ export const LoginForm = () => {
   };
 
   return (
-    <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit}>
+    <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-2">
         <label htmlFor="login-email" className="text-sm font-medium text-gray-700">
           Электронная почта
@@ -32,12 +41,11 @@ export const LoginForm = () => {
           id="login-email"
           type="email"
           autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
           placeholder="name@example.com"
+          {...register('email')}
           className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 hover:border-gray-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
         />
+        {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -48,12 +56,11 @@ export const LoginForm = () => {
           id="login-password"
           type="password"
           autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
           placeholder="Введите пароль"
+          {...register('password')}
           className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 hover:border-gray-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
         />
+        {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
 
         <div className="flex justify-end">
           <Link to={routes.forgotPassword} className="text-sm text-gray-500 transition hover:text-blue-600">
@@ -74,7 +81,7 @@ export const LoginForm = () => {
 
       <p className="text-center text-sm text-gray-500">
         Ещё нет аккаунта?{' '}
-        <Link to="/register" className="font-semibold text-blue-600 transition hover:text-blue-700">
+        <Link to={routes.register} className="font-semibold text-blue-600 transition hover:text-blue-700">
           Зарегистрироваться
         </Link>
       </p>

@@ -10,8 +10,18 @@ export const DoctorSchema = z.object({
 });
 
 export const CreateDoctorSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  specialty: z.string().trim().min(2).max(100),
+  fullName: z
+    .string({ error: 'Введите ФИО врача' })
+    .trim()
+    .min(2, { error: 'ФИО должно содержать не менее 2 символов' })
+    .max(120, { error: 'ФИО не должно превышать 120 символов' }),
+
+  specialty: z
+    .string({ error: 'Введите специальность врача' })
+    .trim()
+    .min(2, { error: 'Специальность должна содержать не менее 2 символов' })
+    .max(100, { error: 'Специальность не должна превышать 100 символов' }),
+
   category: DoctorCategorySchema,
 });
 
