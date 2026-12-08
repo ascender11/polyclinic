@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Patient } from '@/entities/patient';
 import { useDeletePatient } from '@/features/patient/delete-patient';
 import { SavePatientDialog } from '@/features/patient/save-patient';
+import { ExportPatientsButton } from '@/features/reports/patients-report';
 import { PatientsTableWidget } from '@/widgets/patients-table';
 
 export const PatientsPage = () => {
@@ -44,14 +45,17 @@ export const PatientsPage = () => {
 
           <p className="mt-1 text-sm text-slate-500">Управление пациентами и медицинскими картами</p>
         </div>
+        <div className="flex items-center gap-2">
+          <ExportPatientsButton />
 
-        <button
-          type="button"
-          onClick={openCreateDialog}
-          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-        >
-          Добавить пациента
-        </button>
+          <button
+            type="button"
+            onClick={openCreateDialog}
+            className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+          >
+            Добавить пациента
+          </button>
+        </div>
       </div>
 
       {notification && (

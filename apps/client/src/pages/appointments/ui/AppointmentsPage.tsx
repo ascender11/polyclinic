@@ -3,8 +3,8 @@ import { useState } from 'react';
 import type { Appointment } from '@/entities/appointment';
 import { useDeleteAppointment } from '@/features/appointment/delete-appointment';
 import { SaveAppointmentDialog } from '@/features/appointment/save-appointment';
+import { ExportAppointmentsButton } from '@/features/reports/appointments-report';
 import { AppointmentsTableWidget } from '@/widgets/appointments-table';
-
 export const AppointmentsPage = () => {
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
@@ -45,13 +45,17 @@ export const AppointmentsPage = () => {
           <p className="mt-1 text-sm text-slate-500">Управление талонами и посещениями пациентов</p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateDialog}
-          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-        >
-          Добавить приём
-        </button>
+        <div className="flex items-center gap-2">
+          <ExportAppointmentsButton />
+
+          <button
+            type="button"
+            onClick={openCreateDialog}
+            className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+          >
+            Добавить приём
+          </button>
+        </div>
       </div>
 
       {notification && (
