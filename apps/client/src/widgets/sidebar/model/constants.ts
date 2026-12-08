@@ -6,4 +6,5 @@ export const SIDEBAR_NAVIGATION = [
   { label: 'Пациенты', path: routes.patients, icon: '♙' },
   { label: 'Приёмы', path: routes.appointments, icon: '▤' },
   { label: 'Диагнозы', path: routes.diagnoses, icon: '▦' },
+  { label: 'Аналитика', path: routes.analytics, icon: '▥' },
 ];

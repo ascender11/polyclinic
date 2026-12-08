@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider as ReactRouterProvider } from 'react-router';
 
 import { AppLayout } from '@/app/layout';
+import { AnalyticsPage } from '@/pages/analytics';
 import { AppointmentsPage } from '@/pages/appointments';
 import { DiagnosesPage } from '@/pages/diagnoses';
 import { DoctorDetailsPage } from '@/pages/doctor-details';
@@ -47,7 +48,10 @@ export const router = createBrowserRouter([
             path: routes.doctors.root,
             element: <DoctorsPage />,
           },
-
+          {
+            path: routes.analytics,
+            element: <AnalyticsPage />,
+          },
           {
             path: routes.doctors.id(':id'),
             element: <DoctorDetailsPage />,

@@ -11,4 +11,5 @@ export const routes = {
   register: '/register',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
+  analytics: '/analytics',
 };

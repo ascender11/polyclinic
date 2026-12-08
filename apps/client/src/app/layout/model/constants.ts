@@ -6,4 +6,5 @@ export const PAGE_TITLES: Record<string, string> = {
   [routes.patients]: 'Пациенты',
   [routes.appointments]: 'Приёмы',
   [routes.diagnoses]: 'Диагнозы',
+  [routes.analytics]: 'Аналитика',
 };
