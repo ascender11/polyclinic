@@ -19,8 +19,21 @@ export const AppointmentsTableWidget = ({
   onEditAppointment,
   onDeleteAppointment,
 }: AppointmentsTableWidgetProps) => {
-  const { search, dateFrom, dateTo, page, limit, updateSearch, updateDateFrom, updateDateTo, updateLimit, setPage } =
-    useAppointmentsParams();
+  const {
+    search,
+    dateFrom,
+    dateTo,
+    page,
+    limit,
+    sortBy,
+    sortOrder,
+    updateSearch,
+    updateDateFrom,
+    updateDateTo,
+    updateLimit,
+    updateSorting,
+    setPage,
+  } = useAppointmentsParams();
 
   const { appointments, total, totalPages, isLoading, error, retry } = useAppointmentsList({
     page,
@@ -28,6 +41,8 @@ export const AppointmentsTableWidget = ({
     search: search || undefined,
     dateFrom: dateFrom ? `${dateFrom}T00:00:00` : undefined,
     dateTo: dateTo ? `${dateTo}T23:59:59.999` : undefined,
+    sortBy,
+    sortOrder,
   });
 
   const handleDelete = async (appointment: Appointment) => {
@@ -84,6 +99,9 @@ export const AppointmentsTableWidget = ({
         isLoading={isLoading}
         error={error}
         deletingId={deletingId}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSortingChange={updateSorting}
         onRetry={retry}
         onEdit={onEditAppointment}
         onDelete={handleDelete}

@@ -4,7 +4,9 @@ import type { Appointment } from '@/entities/appointment';
 import { useDeleteAppointment } from '@/features/appointment/delete-appointment';
 import { SaveAppointmentDialog } from '@/features/appointment/save-appointment';
 import { ExportAppointmentsButton } from '@/features/reports/appointments-report';
+import { AppointmentsOrderWidget } from '@/widgets/appointments-order';
 import { AppointmentsTableWidget } from '@/widgets/appointments-table';
+
 export const AppointmentsPage = () => {
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
@@ -81,6 +83,8 @@ export const AppointmentsPage = () => {
         onEditAppointment={openEditDialog}
         onDeleteAppointment={remove}
       />
+
+      <AppointmentsOrderWidget />
 
       {isSaveDialogOpen && (
         <SaveAppointmentDialog appointment={editingAppointment} onClose={closeSaveDialog} onSaved={handleSaved} />

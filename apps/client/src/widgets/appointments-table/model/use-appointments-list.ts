@@ -23,7 +23,7 @@ export const useAppointmentsList = (params: FindAppointmentsQuery) => {
   const [state, setState] = useState(initialState);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const { page, limit, search, dateFrom, dateTo } = params;
+  const { page, limit, search, dateFrom, dateTo, sortBy, sortOrder } = params;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,7 +36,10 @@ export const useAppointmentsList = (params: FindAppointmentsQuery) => {
       }));
 
       try {
-        const response = await appointmentService.getAll({ page, limit, search, dateFrom, dateTo }, controller.signal);
+        const response = await appointmentService.getAll(
+          { page, limit, search, dateFrom, dateTo, sortBy, sortOrder },
+          controller.signal
+        );
 
         setState({
           appointments: response.data,
@@ -59,7 +62,7 @@ export const useAppointmentsList = (params: FindAppointmentsQuery) => {
     void fetchAppointments();
 
     return () => controller.abort();
-  }, [page, limit, search, dateFrom, dateTo, refreshKey]);
+  }, [page, limit, search, dateFrom, dateTo, sortBy, sortOrder, refreshKey]);
 
   const retry = () => {
     setRefreshKey((value) => value + 1);
