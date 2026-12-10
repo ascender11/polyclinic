@@ -1,15 +1,19 @@
+import { Button } from '@/shared/ui/button';
+
 interface DeleteDoctorButtonProps {
   isDeleting: boolean;
   onDelete: () => void;
 }
 
 export const DeleteDoctorButton = ({ isDeleting, onDelete }: DeleteDoctorButtonProps) => (
-  <button
+  <Button
     type="button"
+    variant="ghost"
+    size="sm"
     onClick={onDelete}
     disabled={isDeleting}
-    className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
   >
     {isDeleting ? 'Удаление...' : 'Удалить'}
-  </button>
+  </Button>
 );

@@ -1,9 +1,11 @@
+import { Pencil } from 'lucide-react';
 import { Link } from 'react-router';
 
 import type { Doctor } from '@/entities/doctor';
 import { DoctorCategoryBadge } from '@/entities/doctor';
 import { DeleteDoctorButton } from '@/features/doctor/delete-doctor';
 
+import { Button } from '@/shared/ui/button';
 import type { DataTableColumn } from '@/shared/ui/data-table';
 import { DataTable } from '@/shared/ui/data-table';
 
@@ -31,14 +33,11 @@ export const DoctorsTable = ({
       key: 'fullName',
       header: 'Врач',
       cell: (doctor) => (
-        <Link
-          to={`/doctors/${doctor.id}`}
-          className="font-medium text-blue-600 transition hover:text-blue-700 hover:underline"
-        >
+        <Link to={`/doctors/${doctor.id}`} className="text-primary font-medium transition hover:underline">
           {doctor.fullName}
         </Link>
       ),
-      cellClassName: 'text-slate-900',
+      cellClassName: 'text-foreground',
     },
     {
       key: 'specialty',
@@ -55,13 +54,10 @@ export const DoctorsTable = ({
       header: 'Действия',
       cell: (doctor) => (
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onEdit(doctor)}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => onEdit(doctor)}>
+            <Pencil />
             Изменить
-          </button>
+          </Button>
 
           <DeleteDoctorButton isDeleting={deletingId === doctor.id} onDelete={() => onDelete(doctor)} />
         </div>
