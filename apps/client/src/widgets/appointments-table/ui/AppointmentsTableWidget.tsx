@@ -58,12 +58,11 @@ export const AppointmentsTableWidget = ({
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4">
           <h2 className="font-semibold text-slate-900">Список приёмов</h2>
-
           <p className="mt-1 text-sm text-slate-500">Поиск и фильтрация талонов и посещений пациентов</p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-2">
+        <div className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="min-w-0 lg:col-span-2">
             <SearchInput
               value={search}
               onChange={updateSearch}
@@ -76,7 +75,7 @@ export const AppointmentsTableWidget = ({
             type="date"
             value={dateFrom}
             onChange={(event) => updateDateFrom(event.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 transition outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            className="h-full min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 transition outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
           />
 
           <input
@@ -85,7 +84,7 @@ export const AppointmentsTableWidget = ({
             value={dateTo}
             min={dateFrom || undefined}
             onChange={(event) => updateDateTo(event.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 transition outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            className="h-full min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 transition outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
           />
 
           <div className="sm:col-span-2 lg:col-span-4">

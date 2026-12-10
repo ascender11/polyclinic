@@ -1,7 +1,11 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
 
 import type { Appointment } from '@/entities/appointment';
+
+import { Button } from '@/shared/ui/button';
+import { Card } from '@/shared/ui/card';
 
 interface SortableAppointmentProps {
   appointment: Appointment;
@@ -9,48 +13,52 @@ interface SortableAppointmentProps {
 }
 
 export const SortableAppointment = ({ appointment, position }: SortableAppointmentProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: appointment.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: appointment.id,
+  });
 
   return (
-    <article
+    <Card
       ref={setNodeRef}
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
       }}
       className={[
-        'flex items-center gap-4 rounded-xl border bg-white p-4',
-        isDragging ? 'z-10 border-blue-400 shadow-lg' : 'border-slate-200',
+        'flex-row items-center gap-4 border p-4 shadow-none ring-0',
+        isDragging ? 'z-10 border-primary shadow-lg' : 'border-border',
       ].join(' ')}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-lg"
         {...attributes}
         {...listeners}
         aria-label={`Переместить приём №${appointment.ticketNumber}`}
-        className="flex size-9 shrink-0 cursor-grab items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600 active:cursor-grabbing"
+        className="text-muted-foreground hover:bg-accent hover:text-accent-foreground cursor-grab active:cursor-grabbing"
       >
-        <span aria-hidden="true" className="text-xl leading-none">
-          ⠿
-        </span>
-      </button>
+        <GripVertical />
+      </Button>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-900">
+          <p className="text-foreground truncate text-sm font-semibold">
             Талон №{appointment.ticketNumber} · {appointment.patient.fullName}
           </p>
-          <p className="mt-1 truncate text-sm text-slate-500">
+          <p className="text-muted-foreground mt-1 truncate text-sm">
             {appointment.doctor.fullName} · {appointment.diagnosis.name}
           </p>
         </div>
 
-        <div className="shrink-0 text-sm text-slate-500 sm:text-right">
+        <div className="text-muted-foreground shrink-0 text-sm sm:text-right">
           {appointment.visitDate.toLocaleDateString('ru-RU')}
         </div>
       </div>
 
-      <span className="hidden w-8 shrink-0 text-right text-sm text-slate-400 tabular-nums sm:block">{position}</span>
-    </article>
+      <span className="text-muted-foreground hidden w-8 shrink-0 text-right text-sm tabular-nums sm:block">
+        {position}
+      </span>
+    </Card>
   );
 };
