@@ -1,43 +1,73 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
 
-import { PrismaService } from '@/core/prisma/prisma.service';
-import { Prisma } from '@/generated/client';
+import { CounterService } from '@/core/mongoose/counter.service.js';
+import { Appointment } from '@/core/mongoose/schemas/appointment.schema.js';
+import { Doctor } from '@/core/mongoose/schemas/doctor.schema.js';
 
-import { CreateDoctorDto } from './dto/create-doctor.dto';
-import { FindDoctorsQueryDto } from './dto/find-doctors-query.dto';
-import { UpdateDoctorDto } from './dto/update-doctor.dto';
+import { CreateDoctorDto } from './dto/create-doctor.dto.js';
+import { FindDoctorsQueryDto } from './dto/find-doctors-query.dto.js';
+import { UpdateDoctorDto } from './dto/update-doctor.dto.js';
 
 @Injectable()
 export class DoctorsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    @InjectModel(Doctor.name)
+    private readonly doctorModel: Model<Doctor>,
+    @InjectModel(Appointment.name)
+    private readonly appointmentModel: Model<Appointment>,
+    private readonly counterService: CounterService
+  ) {}
 
-  create(dto: CreateDoctorDto) {
-    return this.prisma.doctor.create({ data: dto });
+  async create(dto: CreateDoctorDto) {
+    const id = await this.counterService.nextId('doctors');
+
+    const doctor = new this.doctorModel({
+      ...dto,
+      _id: id,
+    });
+
+    return doctor.save();
   }
 
   async findAll(query: FindDoctorsQueryDto) {
     const { page, limit, sortBy, sortOrder, fullName, specialty, category, search } = query;
 
-    const where: Prisma.DoctorWhereInput = {
-      category,
-      fullName: fullName ? { contains: fullName, mode: 'insensitive' } : undefined,
-      specialty: specialty ? { contains: specialty, mode: 'insensitive' } : undefined,
-      OR: search
-        ? [
-            { fullName: { contains: search, mode: 'insensitive' } },
-            { specialty: { contains: search, mode: 'insensitive' } },
-          ]
-        : undefined,
-    };
+    const filter: Record<string, unknown> = {};
+
+    if (fullName) {
+      filter.fullName = new RegExp(this.escapeRegex(fullName), 'i');
+    }
+
+    if (specialty) {
+      filter.specialty = new RegExp(this.escapeRegex(specialty), 'i');
+    }
+
+    if (category) {
+      filter.category = category;
+    }
+
+    if (search) {
+      const searchRegex = new RegExp(this.escapeRegex(search), 'i');
+
+      filter.$or = [{ fullName: searchRegex }, { specialty: searchRegex }];
+    }
+
+    const sortField = sortBy === 'id' ? '_id' : sortBy;
+    const sortDirection = sortOrder === 'asc' ? 1 : -1;
 
     const [data, total] = await Promise.all([
-      this.prisma.doctor.findMany({
-        where,
-        orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.doctor.count({ where }),
+      this.doctorModel
+        .find(filter)
+        .sort({
+          [sortField]: sortDirection,
+          _id: 1,
+        })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .exec(),
+      this.doctorModel.countDocuments(filter).exec(),
     ]);
 
     return {
@@ -52,7 +82,7 @@ export class DoctorsService {
   }
 
   async findOne(id: number) {
-    const doctor = await this.prisma.doctor.findUnique({ where: { id } });
+    const doctor = await this.doctorModel.findById(id).exec();
 
     if (!doctor) {
       throw new NotFoundException(`Doctor with ID ${id} not found`);
@@ -62,43 +92,49 @@ export class DoctorsService {
   }
 
   async exists(id: number) {
-    const count = await this.prisma.doctor.count({ where: { id } });
+    const exists = await this.doctorModel.exists({ _id: id }).exec();
 
-    return { exists: count > 0 };
+    return { exists: Boolean(exists) };
   }
 
   async update(id: number, dto: UpdateDoctorDto) {
-    try {
-      return await this.prisma.doctor.update({
-        where: { id },
-        data: dto,
-      });
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-        throw new NotFoundException(`Doctor with ID ${id} not found`);
-      }
+    const doctor = await this.doctorModel
+      .findByIdAndUpdate(
+        id,
+        { $set: dto },
+        {
+          new: true,
+          runValidators: true,
+        }
+      )
+      .exec();
 
-      throw error;
+    if (!doctor) {
+      throw new NotFoundException(`Doctor with ID ${id} not found`);
     }
+
+    return doctor;
   }
 
   async remove(id: number) {
-    try {
-      await this.prisma.doctor.delete({ where: { id } });
+    const doctor = await this.doctorModel.findById(id).exec();
 
-      return { message: 'Doctor deleted successfully' };
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2025') {
-          throw new NotFoundException(`Doctor with ID ${id} not found`);
-        }
-
-        if (error.code === 'P2003') {
-          throw new ConflictException('Cannot delete a doctor with existing appointments');
-        }
-      }
-
-      throw error;
+    if (!doctor) {
+      throw new NotFoundException(`Doctor with ID ${id} not found`);
     }
+
+    const hasAppointments = await this.appointmentModel.exists({ doctorId: id }).exec();
+
+    if (hasAppointments) {
+      throw new ConflictException('Cannot delete a doctor with existing appointments');
+    }
+
+    await doctor.deleteOne();
+
+    return { message: 'Doctor deleted successfully' };
+  }
+
+  private escapeRegex(value: string) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 }

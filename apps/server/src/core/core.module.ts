@@ -1,13 +1,19 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
 
-import { PrismaModule } from './prisma/prisma.module';
+import { CounterModule } from './mongoose/counter.module.js';
+import { MongooseModelsModule } from './mongoose/mongoose-models.module.js';
 
 @Module({
   imports: [
-    PrismaModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
+    CounterModule,
+    MongooseModelsModule,
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.getOrThrow<string>('MONGODB_URI'),
+      }),
     }),
   ],
 })

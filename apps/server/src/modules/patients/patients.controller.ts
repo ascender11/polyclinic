@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 
-import { UserRole } from '@/generated/client';
 import { Roles } from '@/modules/auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/modules/auth/guards/roles.guard';
+import { UserRole } from '@/shared/constants/enums';
 
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { FindPatientsQueryDto } from './dto/find-patients-query.dto';

@@ -1,7 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { Gender } from '@/generated/client';
+import { Gender } from '@/shared/constants/enums';
 
 export const createPatientSchema = z.object({
   medicalCardNumber: z.string().trim().min(1).max(30),

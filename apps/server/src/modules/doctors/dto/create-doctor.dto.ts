@@ -1,7 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
 
-import { DoctorCategory } from '@/generated/client';
+import { DoctorCategory } from '@/shared/constants/enums';
 
 export const createDoctorSchema = z.object({
   fullName: z.string().trim().min(2).max(120),

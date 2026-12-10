@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
 
-import { AuthModule } from '../auth/auth.module';
-import { PatientsController } from './patients.controller';
-import { PatientsService } from './patients.service';
+import { CounterModule } from '@/core/mongoose/counter.module.js';
+import { MongooseModelsModule } from '@/core/mongoose/mongoose-models.module.js';
+import { AuthModule } from '@/modules/auth/auth.module.js';
+
+import { PatientsController } from './patients.controller.js';
+import { PatientsService } from './patients.service.js';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, CounterModule, MongooseModelsModule],
   controllers: [PatientsController],
   providers: [PatientsService],
 })

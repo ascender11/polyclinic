@@ -1,4 +1,4 @@
-import type { UserRole } from '@/generated/client';
+import { UserRole } from '@/shared/constants/enums';
 
 export type AuthenticatedUser = {
   id: number;
