@@ -1,6 +1,7 @@
 import type { Diagnosis } from '@/entities/diagnosis';
 
 import { PAGE_SIZES } from '@/shared/lib/hooks';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { PageSizeSelect, Pagination } from '@/shared/ui/pagination';
 import { SearchInput } from '@/shared/ui/search-input';
 
@@ -33,18 +34,24 @@ export const DiagnosesTableWidget = ({ deletingId, onEditDiagnosis, onDeleteDiag
 
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="font-semibold text-slate-900">Список диагнозов</h2>
-          <p className="mt-1 text-sm text-slate-500">Поиск по кодам и названиям диагнозов</p>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Список диагнозов</CardTitle>
+          <CardDescription>Поиск по кодам и названиям диагнозов</CardDescription>
+        </CardHeader>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <SearchInput value={search} onChange={updateSearch} placeholder="Поиск по коду или названию..." />
+        <CardContent>
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row">
+            <div className="min-w-0 flex-1">
+              <SearchInput value={search} onChange={updateSearch} placeholder="Поиск по коду или названию..." />
+            </div>
 
-          <PageSizeSelect value={limit} options={PAGE_SIZES} onChange={updateLimit} />
-        </div>
-      </div>
+            <div className="sm:self-stretch">
+              <PageSizeSelect value={limit} options={PAGE_SIZES} onChange={updateLimit} />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <DiagnosesTable
         diagnoses={diagnoses}

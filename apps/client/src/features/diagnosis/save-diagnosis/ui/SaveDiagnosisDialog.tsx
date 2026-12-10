@@ -1,5 +1,10 @@
 import type { Diagnosis } from '@/entities/diagnosis';
 
+import { Button } from '@/shared/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
+
 import { DIAGNOSIS_FORM_LABELS } from '../model/constants';
 import { useSaveDiagnosis } from '../model/use-save-diagnosis';
 
@@ -8,9 +13,6 @@ interface SaveDiagnosisDialogProps {
   onClose: () => void;
   onSaved: (message: string) => void;
 }
-
-const fieldClassName =
-  'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10';
 
 export const SaveDiagnosisDialog = ({ diagnosis, onClose, onSaved }: SaveDiagnosisDialogProps) => {
   const { values, errors, submitError, isSubmitting, updateField, submit } = useSaveDiagnosis({
@@ -29,19 +31,19 @@ export const SaveDiagnosisDialog = ({ diagnosis, onClose, onSaved }: SaveDiagnos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="diagnosis-dialog-title"
-        className="my-auto w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <div className="mb-6">
-          <h2 id="diagnosis-dialog-title" className="text-xl font-semibold text-slate-900">
-            {isEditing ? DIAGNOSIS_FORM_LABELS.editTitle : DIAGNOSIS_FORM_LABELS.createTitle}
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">Заполните информацию о медицинском диагнозе.</p>
-        </div>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto p-6" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{isEditing ? DIAGNOSIS_FORM_LABELS.editTitle : DIAGNOSIS_FORM_LABELS.createTitle}</DialogTitle>
+          <DialogDescription>Заполните информацию о медицинском диагнозе.</DialogDescription>
+        </DialogHeader>
 
         <form
           className="space-y-5"
@@ -50,68 +52,55 @@ export const SaveDiagnosisDialog = ({ diagnosis, onClose, onSaved }: SaveDiagnos
             void handleSubmit();
           }}
         >
-          <div>
-            <label htmlFor="diagnosis-code" className="mb-2 block text-sm font-medium text-slate-700">
-              {DIAGNOSIS_FORM_LABELS.code}
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="diagnosis-code">{DIAGNOSIS_FORM_LABELS.code}</Label>
+            <Input
               id="diagnosis-code"
               value={values.code}
               onChange={(event) => updateField('code', event.target.value)}
               placeholder={DIAGNOSIS_FORM_LABELS.codePlaceholder}
-              className={fieldClassName}
               maxLength={30}
               required
+              aria-invalid={Boolean(errors.code)}
             />
-            {errors.code && <p className="mt-1.5 text-sm text-red-600">{errors.code}</p>}
+            {errors.code && <p className="text-destructive text-sm">{errors.code}</p>}
           </div>
 
-          <div>
-            <label htmlFor="diagnosis-name" className="mb-2 block text-sm font-medium text-slate-700">
-              {DIAGNOSIS_FORM_LABELS.name}
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="diagnosis-name">{DIAGNOSIS_FORM_LABELS.name}</Label>
+            <Input
               id="diagnosis-name"
               value={values.name}
               onChange={(event) => updateField('name', event.target.value)}
               placeholder={DIAGNOSIS_FORM_LABELS.namePlaceholder}
-              className={fieldClassName}
               maxLength={160}
               required
+              aria-invalid={Boolean(errors.name)}
             />
-            {errors.name && <p className="mt-1.5 text-sm text-red-600">{errors.name}</p>}
+            {errors.name && <p className="text-destructive text-sm">{errors.name}</p>}
           </div>
 
           {submitError && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-destructive text-sm">
               {submitError}
             </p>
           )}
 
-          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-            >
+          <DialogFooter className="border-0 bg-transparent p-0">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               {DIAGNOSIS_FORM_LABELS.cancel}
-            </button>
+            </Button>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? 'Сохранение...'
                 : isEditing
                   ? DIAGNOSIS_FORM_LABELS.submitEdit
                   : DIAGNOSIS_FORM_LABELS.submitCreate}
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

@@ -1,6 +1,9 @@
+import { Pencil } from 'lucide-react';
+
 import type { Diagnosis } from '@/entities/diagnosis';
 import { DeleteDiagnosisButton } from '@/features/diagnosis/delete-diagnosis';
 
+import { Button } from '@/shared/ui/button';
 import type { DataTableColumn } from '@/shared/ui/data-table';
 import { DataTable } from '@/shared/ui/data-table';
 
@@ -28,7 +31,7 @@ export const DiagnosesTable = ({
       key: 'code',
       header: 'Код',
       cell: (diagnosis) => diagnosis.code,
-      cellClassName: 'font-medium text-slate-900',
+      cellClassName: 'font-medium text-foreground',
     },
     {
       key: 'name',
@@ -41,13 +44,10 @@ export const DiagnosesTable = ({
       header: 'Действия',
       cell: (diagnosis) => (
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onEdit(diagnosis)}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => onEdit(diagnosis)}>
+            <Pencil />
             Изменить
-          </button>
+          </Button>
 
           <DeleteDiagnosisButton isDeleting={deletingId === diagnosis.id} onDelete={() => onDelete(diagnosis)} />
         </div>
