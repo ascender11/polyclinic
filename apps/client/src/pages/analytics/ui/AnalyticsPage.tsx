@@ -4,6 +4,9 @@ import type { Appointment } from '@/entities/appointment';
 import { appointmentService } from '@/entities/appointment';
 import { type AnalyticsPeriod, AppointmentsChart, buildAnalyticsData, DiagnosesChart } from '@/features/analytics';
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+
 const PERIOD_OPTIONS: {
   label: string;
   value: AnalyticsPeriod;
@@ -74,53 +77,71 @@ export const AnalyticsPage = () => {
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900">Аналитика поликлиники</h2>
-          <p className="mt-1 text-sm text-slate-500">Статистика медицинских приёмов и распределение диагнозов</p>
+          <h2 className="text-foreground text-2xl font-semibold">Аналитика поликлиники</h2>
+          <p className="text-muted-foreground mt-1 text-sm">Статистика медицинских приёмов и распределение диагнозов</p>
         </div>
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-          Период
-          <select
-            value={period}
-            onChange={(event) => setPeriod(Number(event.target.value) as AnalyticsPeriod)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        <div className="flex flex-col gap-1.5 sm:w-56">
+          <span className="text-sm font-medium">Период</span>
+
+          <Select
+            value={String(period)}
+            onValueChange={(value) => {
+              if (value) {
+                setPeriod(Number(value) as AnalyticsPeriod);
+              }
+            }}
           >
-            {PERIOD_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger className="h-10 w-full">
+              <SelectValue />
+            </SelectTrigger>
+
+            <SelectContent>
+              {PERIOD_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={String(option.value)}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </section>
 
       {isLoading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Загрузка аналитики...
-        </div>
+        <Card>
+          <CardContent className="text-muted-foreground py-8 text-center text-sm">Загрузка аналитики...</CardContent>
+        </Card>
       ) : error ? (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">{error}</div>
+        <Card className="border-destructive/30">
+          <CardContent className="text-destructive py-6 text-sm">{error}</CardContent>
+        </Card>
       ) : (
         <>
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-sm font-medium text-slate-500">Всего приёмов за выбранный период</p>
-            <p className="mt-2 text-3xl font-semibold text-slate-900">{analytics.totalAppointments}</p>
-          </section>
+          <Card>
+            <CardHeader>
+              <CardDescription>Всего приёмов за выбранный период</CardDescription>
+              <CardTitle className="text-3xl tabular-nums">{analytics.totalAppointments}</CardTitle>
+            </CardHeader>
+          </Card>
 
           <section className="grid gap-6 xl:grid-cols-2">
-            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-              <AppointmentsChart labels={analytics.months} values={analytics.appointmentsByMonth} />
-            </div>
+            <Card className="min-w-0">
+              <CardContent className="p-5">
+                <AppointmentsChart labels={analytics.months} values={analytics.appointmentsByMonth} />
+              </CardContent>
+            </Card>
 
-            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-              {analytics.diagnoses.length > 0 ? (
-                <DiagnosesChart diagnoses={analytics.diagnoses} />
-              ) : (
-                <div className="flex h-80 items-center justify-center text-sm text-slate-500">
-                  Нет данных о приёмах за выбранный период
-                </div>
-              )}
-            </div>
+            <Card className="min-w-0">
+              <CardContent className="p-5">
+                {analytics.diagnoses.length > 0 ? (
+                  <DiagnosesChart diagnoses={analytics.diagnoses} />
+                ) : (
+                  <div className="text-muted-foreground flex h-80 items-center justify-center text-sm">
+                    Нет данных о приёмах за выбранный период
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </section>
         </>
       )}
