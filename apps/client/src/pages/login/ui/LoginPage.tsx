@@ -1,25 +1,31 @@
+import { Plus } from 'lucide-react';
+
 import { LoginForm } from '@/features/auth';
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+
 export const LoginPage = () => (
-  <main className="flex h-dvh w-full items-center justify-center overflow-hidden bg-slate-50 px-4">
-    <section className="w-full max-w-md rounded-3xl border border-gray-200/80 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-9">
-      <div className="mb-8">
-        <div className="mb-7 flex size-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-7">
-            <path d="M12 4v16M4 12h16" strokeLinecap="round" />
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-          </svg>
+  <main className="bg-background flex h-dvh w-full items-center justify-center overflow-hidden px-4">
+    <Card className="shadow-foreground/5 w-full max-w-md gap-6 p-6 shadow-xl sm:p-9">
+      <CardHeader className="p-0">
+        <div className="flex items-center gap-3">
+          <div className="bg-primary text-primary-foreground shadow-primary/20 flex size-11 shrink-0 items-center justify-center rounded-xl shadow-lg">
+            <Plus className="size-7" strokeWidth={2.5} />
+          </div>
+
+          <CardTitle className="text-2xl font-bold tracking-tight">С возвращением</CardTitle>
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">С возвращением</h1>
-        <p className="mt-2 text-sm leading-relaxed text-gray-500">
+        <CardDescription className="mt-2 leading-relaxed">
           Войдите в систему поликлиники, чтобы продолжить работу
-        </p>
-      </div>
+        </CardDescription>
+      </CardHeader>
 
-      <LoginForm />
+      <CardContent className="p-0">
+        <LoginForm />
+      </CardContent>
 
-      <p className="mt-8 text-center text-xs text-gray-400">Информационная система поликлиники</p>
-    </section>
+      <p className="text-muted-foreground text-center text-xs">Информационная система поликлиники</p>
+    </Card>
   </main>
 );
