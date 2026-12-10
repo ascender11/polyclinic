@@ -11,6 +11,8 @@ import { useEffect, useState } from 'react';
 import type { Appointment } from '@/entities/appointment';
 import { appointmentService } from '@/entities/appointment';
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+
 import { SortableAppointment } from './SortableAppointment';
 
 export const AppointmentsOrderWidget = () => {
@@ -93,44 +95,46 @@ export const AppointmentsOrderWidget = () => {
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div>
-        <h2 className="font-semibold text-slate-900">Сортировка приёмов</h2>
-        <p className="mt-1 text-sm text-slate-500">Перетаскивайте записи, чтобы изменить их порядок.</p>
-      </div>
+    <Card className="gap-4 p-5">
+      <CardHeader className="p-0">
+        <CardTitle>Сортировка приёмов</CardTitle>
+        <CardDescription>Перетаскивайте записи, чтобы изменить их порядок.</CardDescription>
+      </CardHeader>
 
-      {isLoading && <p className="py-6 text-center text-sm text-slate-500">Загрузка приёмов...</p>}
+      <CardContent className="space-y-4 p-0">
+        {isLoading && <p className="text-muted-foreground py-6 text-center text-sm">Загрузка приёмов...</p>}
 
-      {error && (
-        <p role="alert" className="py-6 text-center text-sm text-red-600">
-          {error}
-        </p>
-      )}
+        {error && (
+          <p role="alert" className="text-destructive py-6 text-center text-sm">
+            {error}
+          </p>
+        )}
 
-      {!isLoading && !error && appointments.length === 0 && (
-        <p className="py-6 text-center text-sm text-slate-500">Приёмов пока нет.</p>
-      )}
+        {!isLoading && !error && appointments.length === 0 && (
+          <p className="text-muted-foreground py-6 text-center text-sm">Приёмов пока нет.</p>
+        )}
 
-      {!isLoading && !error && appointments.length > 0 && (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext
-            items={appointments.map((appointment) => appointment.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="space-y-3">
-              {appointments.map((appointment, index) => (
-                <SortableAppointment key={appointment.id} appointment={appointment} position={index + 1} />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
+        {!isLoading && !error && appointments.length > 0 && (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext
+              items={appointments.map((appointment) => appointment.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-3">
+                {appointments.map((appointment, index) => (
+                  <SortableAppointment key={appointment.id} appointment={appointment} position={index + 1} />
+                ))}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
 
-      {!isLoading && !error && appointments.length > 0 && (
-        <p className="text-xs text-slate-400">
-          Всего записей: {appointments.length}. Новый порядок действует до перезагрузки страницы.
-        </p>
-      )}
-    </section>
+        {!isLoading && !error && appointments.length > 0 && (
+          <p className="text-muted-foreground text-xs">
+            Всего записей: {appointments.length}. Новый порядок действует до перезагрузки страницы.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 };

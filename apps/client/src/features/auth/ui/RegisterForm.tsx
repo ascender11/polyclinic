@@ -3,6 +3,9 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 
 import { routes } from '@/shared/config';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
 
 import { RegisterSchema } from '../model/contracts';
 import { useRegister } from '../model/use-register';
@@ -34,64 +37,57 @@ export const RegisterForm = () => {
 
   return (
     <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="register-email" className="text-sm font-medium">
-          Электронная почта
-        </label>
-        <input
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-email">Электронная почта</Label>
+        <Input
           id="register-email"
           type="email"
           autoComplete="email"
           placeholder="name@example.com"
+          aria-invalid={!!errors.email}
           {...registerField('email')}
-          className="rounded-lg border border-gray-300 px-3 py-2.5 transition outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="bg-muted/30 h-11 rounded-xl px-4"
         />
-        {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
+        {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="register-password" className="text-sm font-medium">
-          Пароль
-        </label>
-        <input
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-password">Пароль</Label>
+        <Input
           id="register-password"
           type="password"
           autoComplete="new-password"
           placeholder="Не менее 8 символов"
+          aria-invalid={!!errors.password}
           {...registerField('password')}
-          className="rounded-lg border border-gray-300 px-3 py-2.5 transition outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="bg-muted/30 h-11 rounded-xl px-4"
         />
-        {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
+        {errors.password && <p className="text-destructive text-sm">{errors.password.message}</p>}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="confirm-password" className="text-sm font-medium">
-          Подтверждение пароля
-        </label>
-        <input
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="confirm-password">Подтверждение пароля</Label>
+        <Input
           id="confirm-password"
           type="password"
           autoComplete="new-password"
           placeholder="Повторите пароль"
+          aria-invalid={!!errors.confirmPassword}
           {...registerField('confirmPassword')}
-          className="rounded-lg border border-gray-300 px-3 py-2.5 transition outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="bg-muted/30 h-11 rounded-xl px-4"
         />
-        {errors.confirmPassword && <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>}
+        {errors.confirmPassword && <p className="text-destructive text-sm">{errors.confirmPassword.message}</p>}
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
+      <Button type="submit" disabled={isLoading} className="h-11 w-full rounded-xl">
         {isLoading ? 'Создаём аккаунт...' : 'Зарегистрироваться'}
-      </button>
+      </Button>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-muted-foreground text-center text-sm">
         Уже есть аккаунт?{' '}
-        <Link to={routes.login} className="font-medium text-blue-600 hover:underline">
+        <Link to={routes.login} className="text-primary font-medium transition hover:underline">
           Войти
         </Link>
       </p>

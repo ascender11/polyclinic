@@ -1,54 +1,59 @@
-import { useState } from 'react';
+import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
 import { userRoleConfig } from '@/entities/user';
 import { useAuthStore, useLogout } from '@/features/auth';
 
 import { routes } from '@/shared/config';
+import { Avatar, AvatarFallback } from '@/shared/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 
 export const UserProfile = () => {
-  const [isOpen, setIsOpen] = useState(false);
-
   const user = useAuthStore((state) => state.user);
   const { logout } = useLogout();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    setIsOpen(false);
-
     await logout();
 
     navigate(routes.login, { replace: true });
   };
 
+  const initials = user?.email.charAt(0).toUpperCase() ?? 'П';
+
   return (
-    <div className="relative">
-      <button
-        type="button"
-        aria-label="Открыть профиль"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex size-10 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700 transition hover:bg-blue-100"
-      >
-        {user?.email.charAt(0).toUpperCase() ?? 'П'}
-      </button>
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label="Открыть профиль">
+        <Avatar size="lg" className="bg-primary/10 cursor-pointer">
+          <AvatarFallback className="bg-primary/10 text-primary font-semibold">{initials}</AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
 
-      {isOpen && (
-        <div className="absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-          <div className="border-b border-slate-100 px-4 py-3">
-            <p className="truncate text-sm font-semibold text-slate-900">{user?.email}</p>
-            {user && <p className="mt-1 text-xs text-slate-500">{userRoleConfig[user.role].label}</p>}
-          </div>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="px-2 py-2">
+            <p className="text-foreground truncate text-sm font-semibold">{user?.email}</p>
+            {user && (
+              <p className="text-muted-foreground mt-1 text-xs font-normal">{userRoleConfig[user.role].label}</p>
+            )}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full px-4 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
-          >
-            Выйти из аккаунта
-          </button>
-        </div>
-      )}
-    </div>
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+          <LogOut />
+          Выйти из аккаунта
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

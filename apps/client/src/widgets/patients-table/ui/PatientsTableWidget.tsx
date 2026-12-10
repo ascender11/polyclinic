@@ -2,6 +2,7 @@ import type { Patient } from '@/entities/patient';
 import { GenderSelect } from '@/entities/patient';
 
 import { PAGE_SIZES } from '@/shared/lib/hooks';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { PageSizeSelect, Pagination } from '@/shared/ui/pagination';
 import { SearchInput } from '@/shared/ui/search-input';
 
@@ -35,21 +36,32 @@ export const PatientsTableWidget = ({ deletingId, onEditPatient, onDeletePatient
 
   return (
     <section className="space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4">
-          <h2 className="font-semibold text-slate-900">Список пациентов</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle>Список пациентов</CardTitle>
+          <CardDescription>Поиск и фильтрация пациентов поликлиники</CardDescription>
+        </CardHeader>
 
-          <p className="mt-1 text-sm text-slate-500">Поиск и фильтрация пациентов поликлиники</p>
-        </div>
+        <CardContent>
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row">
+            <div className="min-w-0 flex-1">
+              <SearchInput
+                value={search}
+                onChange={updateSearch}
+                placeholder="Поиск по ФИО, номеру карты или адресу..."
+              />
+            </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <SearchInput value={search} onChange={updateSearch} placeholder="Поиск по ФИО, номеру карты или адресу..." />
+            <div className="sm:self-stretch">
+              <GenderSelect value={gender} onChange={updateGender} />
+            </div>
 
-          <GenderSelect value={gender} onChange={updateGender} />
-
-          <PageSizeSelect value={limit} options={PAGE_SIZES} onChange={updateLimit} />
-        </div>
-      </div>
+            <div className="sm:self-stretch">
+              <PageSizeSelect value={limit} options={PAGE_SIZES} onChange={updateLimit} />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <PatientsTable
         patients={patients}

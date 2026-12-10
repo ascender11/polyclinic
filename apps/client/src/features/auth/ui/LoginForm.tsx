@@ -3,6 +3,9 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 
 import { routes } from '@/shared/config';
+import { Button } from '@/shared/ui/button';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
 
 import { LoginSchema } from '../model/contracts';
 import { useLogin } from '../model/use-login';
@@ -34,54 +37,48 @@ export const LoginForm = () => {
   return (
     <form className="flex w-full flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-2">
-        <label htmlFor="login-email" className="text-sm font-medium text-gray-700">
-          Электронная почта
-        </label>
-        <input
+        <Label htmlFor="login-email">Электронная почта</Label>
+        <Input
           id="login-email"
           type="email"
           autoComplete="email"
           placeholder="name@example.com"
+          aria-invalid={!!errors.email}
           {...register('email')}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 hover:border-gray-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+          className="bg-muted/30 h-11 rounded-xl px-4"
         />
-        {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
+        {errors.email && <p className="text-destructive text-sm">{errors.email.message}</p>}
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="login-password" className="text-sm font-medium text-gray-700">
-          Пароль
-        </label>
-        <input
+        <Label htmlFor="login-password">Пароль</Label>
+        <Input
           id="login-password"
           type="password"
           autoComplete="current-password"
           placeholder="Введите пароль"
+          aria-invalid={!!errors.password}
           {...register('password')}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 hover:border-gray-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+          className="bg-muted/30 h-11 rounded-xl px-4"
         />
-        {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
+        {errors.password && <p className="text-destructive text-sm">{errors.password.message}</p>}
 
         <div className="flex justify-end">
-          <Link to={routes.forgotPassword} className="text-sm text-gray-500 transition hover:text-blue-600">
+          <Link to={routes.forgotPassword} className="text-muted-foreground hover:text-primary text-sm transition">
             Забыли пароль?
           </Link>
         </div>
       </div>
 
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="mt-1 flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={isLoading} className="mt-1 h-11 w-full rounded-xl">
         {isLoading ? 'Входим...' : 'Войти в аккаунт'}
-      </button>
+      </Button>
 
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-muted-foreground text-center text-sm">
         Ещё нет аккаунта?{' '}
-        <Link to={routes.register} className="font-semibold text-blue-600 transition hover:text-blue-700">
+        <Link to={routes.register} className="text-primary font-semibold transition hover:underline">
           Зарегистрироваться
         </Link>
       </p>

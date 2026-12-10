@@ -1,9 +1,14 @@
 import type { ColumnDef, RowSelectionState } from '@tanstack/react-table';
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Appointment, FindAppointmentsQuery } from '@/entities/appointment';
 import { DeleteAppointmentButton } from '@/features/appointment/delete-appointment';
+
+import { Button } from '@/shared/ui/button';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 type SortBy = NonNullable<FindAppointmentsQuery['sortBy']>;
 type SortOrder = NonNullable<FindAppointmentsQuery['sortOrder']>;
@@ -41,36 +46,38 @@ export const AppointmentsTable = ({
 }: AppointmentsTableProps) => {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
-  const renderSortHeader = (label: string, field: SortBy) => (
-    <button
-      type="button"
-      onClick={() => onSortingChange(field, sortBy === field && sortOrder === 'asc' ? 'desc' : 'asc')}
-      className="inline-flex items-center gap-2 font-semibold text-slate-600 transition hover:text-blue-600"
-    >
-      {label}
-      <span className="text-blue-600">{sortBy === field ? (sortOrder === 'asc' ? '↑' : '↓') : '↕'}</span>
-    </button>
-  );
+  const renderSortHeader = (label: string, field: SortBy) => {
+    const isActive = sortBy === field;
+
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="-ml-2"
+        onClick={() => onSortingChange(field, isActive && sortOrder === 'asc' ? 'desc' : 'asc')}
+      >
+        {label}
+        {isActive ? sortOrder === 'asc' ? <ArrowUp /> : <ArrowDown /> : <ArrowUpDown />}
+      </Button>
+    );
+  };
 
   const columns: ColumnDef<Appointment>[] = [
     {
       id: 'select',
       header: ({ table }) => (
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label="Выбрать все записи на странице"
           checked={table.getIsAllPageRowsSelected()}
-          onChange={table.getToggleAllPageRowsSelectedHandler()}
-          className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
         />
       ),
       cell: ({ row }) => (
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={`Выбрать приём №${row.original.ticketNumber}`}
           checked={row.getIsSelected()}
-          onChange={row.getToggleSelectedHandler()}
-          className="size-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          onCheckedChange={(checked) => row.toggleSelected(checked === true)}
         />
       ),
       enableSorting: false,
@@ -97,7 +104,7 @@ export const AppointmentsTable = ({
       cell: ({ row }) => (
         <div>
           <p>{row.original.doctor.fullName}</p>
-          <p className="text-xs text-slate-400">{row.original.doctor.specialty}</p>
+          <p className="text-muted-foreground text-xs">{row.original.doctor.specialty}</p>
         </div>
       ),
       enableSorting: false,
@@ -108,7 +115,7 @@ export const AppointmentsTable = ({
       cell: ({ row }) => (
         <div>
           <p>{row.original.diagnosis.name}</p>
-          <p className="text-xs text-slate-400">{row.original.diagnosis.code}</p>
+          <p className="text-muted-foreground text-xs">{row.original.diagnosis.code}</p>
         </div>
       ),
       enableSorting: false,
@@ -128,13 +135,10 @@ export const AppointmentsTable = ({
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onEdit(row.original)}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => onEdit(row.original)}>
+            <Pencil />
             Изменить
-          </button>
+          </Button>
 
           <DeleteAppointmentButton
             isDeleting={deletingId === row.original.id}
@@ -165,81 +169,63 @@ export const AppointmentsTable = ({
   return (
     <div className="space-y-3">
       {selectedCount > 0 && (
-        <div className="flex items-center justify-between rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm">
-          <span className="font-medium text-blue-700">Выбрано записей: {selectedCount}</span>
+        <div className="bg-muted flex items-center justify-between rounded-lg border px-4 py-3 text-sm">
+          <span className="font-medium">Выбрано записей: {selectedCount}</span>
 
-          <button
-            type="button"
-            onClick={() => setRowSelection({})}
-            className="font-medium text-blue-600 hover:text-blue-800"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => setRowSelection({})}>
             Снять выделение
-          </button>
+          </Button>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50/80">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <th key={header.id} className="px-6 py-4 font-semibold text-slate-600">
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
-                </tr>
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <TableHead key={header.id}>
+                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                </TableHead>
               ))}
-            </thead>
+            </TableRow>
+          ))}
+        </TableHeader>
 
-            <tbody className="divide-y divide-slate-100">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={columnCount} className="px-6 py-16 text-center">
-                    <div className="flex items-center justify-center gap-3 text-slate-500">
-                      <div className="size-5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
-                      Загрузка приёмов...
-                    </div>
-                  </td>
-                </tr>
-              ) : error ? (
-                <tr>
-                  <td colSpan={columnCount} className="px-6 py-16 text-center">
-                    <p className="font-medium text-red-600">{error}</p>
-                    <button
-                      type="button"
-                      onClick={onRetry}
-                      className="mt-3 text-sm font-medium text-blue-600 hover:text-blue-700"
-                    >
-                      Попробовать снова
-                    </button>
-                  </td>
-                </tr>
-              ) : table.getRowModel().rows.length === 0 ? (
-                <tr>
-                  <td colSpan={columnCount} className="px-6 py-16 text-center text-slate-500">
-                    Приёмы не найдены
-                  </td>
-                </tr>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className={`transition-colors hover:bg-slate-50/80 ${row.getIsSelected() ? 'bg-blue-50/50' : ''}`}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-6 py-4 align-middle text-slate-600">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <TableBody>
+          {isLoading ? (
+            <TableRow>
+              <TableCell colSpan={columnCount} className="h-32 text-center">
+                Загрузка приёмов...
+              </TableCell>
+            </TableRow>
+          ) : error ? (
+            <TableRow>
+              <TableCell colSpan={columnCount} className="h-32 text-center">
+                <div className="flex flex-col items-center gap-3">
+                  <p className="text-destructive font-medium">{error}</p>
+                  <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+                    Попробовать снова
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : table.getRowModel().rows.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={columnCount} className="h-32 text-center">
+                Приёмы не найдены
+              </TableCell>
+            </TableRow>
+          ) : (
+            table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                ))}
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 };

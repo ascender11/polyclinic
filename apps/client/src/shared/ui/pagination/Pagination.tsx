@@ -1,3 +1,5 @@
+import { Button } from '@/shared/ui/button';
+
 interface PaginationProps {
   page: number;
   totalPages: number;
@@ -6,9 +8,6 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-const buttonClass =
-  'rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40';
-
 export const Pagination = ({ page, totalPages, total, isLoading = false, onPageChange }: PaginationProps) => (
   <footer className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
     <p className="text-sm text-slate-500">
@@ -16,27 +15,31 @@ export const Pagination = ({ page, totalPages, total, isLoading = false, onPageC
     </p>
 
     <div className="flex items-center gap-3">
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="lg"
         disabled={isLoading || page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className={buttonClass}
+        className="rounded-xl"
       >
         Назад
-      </button>
+      </Button>
 
       <span className="min-w-28 text-center text-sm text-slate-500">
         {totalPages === 0 ? 0 : page} из {totalPages}
       </span>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="lg"
         disabled={isLoading || page >= totalPages}
         onClick={() => onPageChange(page + 1)}
-        className={buttonClass}
+        className="rounded-xl"
       >
         Далее
-      </button>
+      </Button>
     </div>
   </footer>
 );

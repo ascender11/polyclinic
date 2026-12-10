@@ -5,6 +5,8 @@ import { useDeleteDiagnosis } from '@/features/diagnosis/delete-diagnosis';
 import { SaveDiagnosisDialog } from '@/features/diagnosis/save-diagnosis';
 import { DiagnosesTableWidget } from '@/widgets/diagnoses-table';
 
+import { Button } from '@/shared/ui/button';
+
 export const DiagnosesPage = () => {
   const [editingDiagnosis, setEditingDiagnosis] = useState<Diagnosis | null>(null);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
@@ -40,33 +42,24 @@ export const DiagnosesPage = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Диагнозы</h2>
-          <p className="mt-1 text-sm text-slate-500">Управление медицинскими диагнозами поликлиники</p>
+          <h2 className="text-foreground text-2xl font-bold tracking-tight">Диагнозы</h2>
+          <p className="text-muted-foreground mt-1 text-sm">Управление медицинскими диагнозами поликлиники</p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateDialog}
-          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-        >
+        <Button type="button" onClick={openCreateDialog}>
           Добавить диагноз
-        </button>
+        </Button>
       </div>
 
       {notification && (
         <div
           role="status"
-          className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700"
+          className="bg-card text-card-foreground flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm"
         >
           <span>{notification}</span>
-
-          <button
-            type="button"
-            onClick={() => setNotification(null)}
-            className="font-medium text-slate-500 hover:text-slate-900"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => setNotification(null)}>
             Закрыть
-          </button>
+          </Button>
         </div>
       )}
 

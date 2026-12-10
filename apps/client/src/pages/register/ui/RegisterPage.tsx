@@ -1,25 +1,31 @@
+import { Plus } from 'lucide-react';
+
 import { RegisterForm } from '@/features/auth';
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+
 export const RegisterPage = () => (
-  <main className="flex h-dvh w-full items-center justify-center overflow-hidden bg-slate-50 px-4 py-3">
-    <section className="w-full max-w-md rounded-3xl border border-gray-200/80 bg-white p-5 shadow-xl shadow-slate-200/60 sm:p-8">
-      <div className="mb-5">
-        <div className="mb-5 flex size-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-6">
-            <path d="M12 4v16M4 12h16" strokeLinecap="round" />
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-          </svg>
+  <main className="bg-background flex h-dvh w-full items-center justify-center overflow-hidden px-4 py-3">
+    <Card className="shadow-foreground/5 w-full max-w-md gap-5 p-5 shadow-xl sm:p-8">
+      <CardHeader className="p-0">
+        <div className="flex items-center gap-3">
+          <div className="bg-primary text-primary-foreground shadow-primary/20 flex size-10 shrink-0 items-center justify-center rounded-xl shadow-lg">
+            <Plus className="size-6" strokeWidth={2.5} />
+          </div>
+
+          <CardTitle className="text-2xl font-bold tracking-tight">Создание аккаунта</CardTitle>
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Создание аккаунта</h1>
-        <p className="mt-2 text-sm leading-relaxed text-gray-500">
+        <CardDescription className="mt-2 leading-relaxed">
           Зарегистрируйтесь для работы с системой поликлиники
-        </p>
-      </div>
+        </CardDescription>
+      </CardHeader>
 
-      <RegisterForm />
+      <CardContent className="p-0">
+        <RegisterForm />
+      </CardContent>
 
-      <p className="mt-5 text-center text-xs text-gray-400">Информационная система поликлиники</p>
-    </section>
+      <p className="text-muted-foreground text-center text-xs">Информационная система поликлиники</p>
+    </Card>
   </main>
 );

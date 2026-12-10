@@ -1,5 +1,13 @@
 import type { Appointment } from '@/entities/appointment';
 
+import { Button } from '@/shared/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+import { Spinner } from '@/shared/ui/spinner';
+import { Textarea } from '@/shared/ui/textarea';
+
 import { APPOINTMENT_FORM_LABELS } from '../model/constants';
 import { useSaveAppointment } from '../model/use-save-appointment';
 
@@ -8,9 +16,6 @@ interface SaveAppointmentDialogProps {
   onClose: () => void;
   onSaved: (message: string) => void;
 }
-
-const fieldClassName =
-  'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10';
 
 export const SaveAppointmentDialog = ({ appointment, onClose, onSaved }: SaveAppointmentDialogProps) => {
   const { values, errors, submitError, isSubmitting, isLoadingReferences, references, updateField, submit } =
@@ -27,23 +32,27 @@ export const SaveAppointmentDialog = ({ appointment, onClose, onSaved }: SaveApp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="appointment-dialog-title"
-        className="my-auto w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <div className="mb-6">
-          <h2 id="appointment-dialog-title" className="text-xl font-semibold text-slate-900">
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>
             {isEditing ? APPOINTMENT_FORM_LABELS.editTitle : APPOINTMENT_FORM_LABELS.createTitle}
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">Заполните информацию о посещении пациента.</p>
-        </div>
+          </DialogTitle>
+          <DialogDescription>Заполните информацию о посещении пациента.</DialogDescription>
+        </DialogHeader>
 
         {isLoadingReferences ? (
-          <div className="py-12 text-center text-sm text-slate-500">Загрузка справочников...</div>
+          <div className="text-muted-foreground flex items-center justify-center gap-2 py-12 text-sm">
+            <Spinner />
+            Загрузка справочников...
+          </div>
         ) : (
           <form
             className="space-y-5"
@@ -53,186 +62,169 @@ export const SaveAppointmentDialog = ({ appointment, onClose, onSaved }: SaveApp
             }}
           >
             <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="appointment-ticket" className="mb-2 block text-sm font-medium text-slate-700">
-                  {APPOINTMENT_FORM_LABELS.ticketNumber}
-                </label>
-
-                <input
+              <div className="space-y-2">
+                <Label htmlFor="appointment-ticket">{APPOINTMENT_FORM_LABELS.ticketNumber}</Label>
+                <Input
                   id="appointment-ticket"
                   type="number"
                   min={1}
                   step={1}
                   value={values.ticketNumber}
                   onChange={(event) => updateField('ticketNumber', event.target.value)}
-                  className={fieldClassName}
                   required
+                  aria-invalid={Boolean(errors.ticketNumber)}
                 />
-
-                {errors.ticketNumber && <p className="mt-1.5 text-sm text-red-600">{errors.ticketNumber}</p>}
+                {errors.ticketNumber && <p className="text-destructive text-sm">{errors.ticketNumber}</p>}
               </div>
 
-              <div>
-                <label htmlFor="appointment-date" className="mb-2 block text-sm font-medium text-slate-700">
-                  {APPOINTMENT_FORM_LABELS.visitDate}
-                </label>
-
-                <input
+              <div className="space-y-2">
+                <Label htmlFor="appointment-date">{APPOINTMENT_FORM_LABELS.visitDate}</Label>
+                <Input
                   id="appointment-date"
                   type="datetime-local"
                   value={values.visitDate}
                   onChange={(event) => updateField('visitDate', event.target.value)}
-                  className={fieldClassName}
                   required
+                  aria-invalid={Boolean(errors.visitDate)}
                 />
-
-                {errors.visitDate && <p className="mt-1.5 text-sm text-red-600">{errors.visitDate}</p>}
+                {errors.visitDate && <p className="text-destructive text-sm">{errors.visitDate}</p>}
               </div>
 
-              <div>
-                <label htmlFor="appointment-doctor" className="mb-2 block text-sm font-medium text-slate-700">
-                  {APPOINTMENT_FORM_LABELS.doctor}
-                </label>
-
-                <select
-                  id="appointment-doctor"
+              <div className="space-y-2">
+                <Label htmlFor="appointment-doctor">{APPOINTMENT_FORM_LABELS.doctor}</Label>
+                <Select
                   value={values.doctorId}
-                  onChange={(event) => updateField('doctorId', event.target.value)}
-                  className={fieldClassName}
-                  required
+                  onValueChange={(value) => {
+                    if (value !== null) {
+                      updateField('doctorId', value);
+                    }
+                  }}
                 >
-                  <option value="">Выберите врача</option>
-                  {references.doctors.map((doctor) => (
-                    <option key={doctor.id} value={doctor.id}>
-                      {doctor.fullName} — {doctor.specialty}
-                    </option>
-                  ))}
-                </select>
-
-                {errors.doctorId && <p className="mt-1.5 text-sm text-red-600">{errors.doctorId}</p>}
+                  <SelectTrigger id="appointment-doctor" className="w-full" aria-invalid={Boolean(errors.doctorId)}>
+                    <SelectValue placeholder="Выберите врача" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {references.doctors.map((doctor) => (
+                      <SelectItem key={doctor.id} value={String(doctor.id)}>
+                        {doctor.fullName} — {doctor.specialty}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.doctorId && <p className="text-destructive text-sm">{errors.doctorId}</p>}
               </div>
 
-              <div>
-                <label htmlFor="appointment-patient" className="mb-2 block text-sm font-medium text-slate-700">
-                  {APPOINTMENT_FORM_LABELS.patient}
-                </label>
-
-                <select
-                  id="appointment-patient"
+              <div className="space-y-2">
+                <Label htmlFor="appointment-patient">{APPOINTMENT_FORM_LABELS.patient}</Label>
+                <Select
                   value={values.patientId}
-                  onChange={(event) => updateField('patientId', event.target.value)}
-                  className={fieldClassName}
-                  required
+                  onValueChange={(value) => {
+                    if (value !== null) {
+                      updateField('patientId', value);
+                    }
+                  }}
                 >
-                  <option value="">Выберите пациента</option>
-                  {references.patients.map((patient) => (
-                    <option key={patient.id} value={patient.id}>
-                      {patient.fullName} — карта №{patient.medicalCardNumber}
-                    </option>
-                  ))}
-                </select>
-
-                {errors.patientId && <p className="mt-1.5 text-sm text-red-600">{errors.patientId}</p>}
+                  <SelectTrigger id="appointment-patient" className="w-full" aria-invalid={Boolean(errors.patientId)}>
+                    <SelectValue placeholder="Выберите пациента" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {references.patients.map((patient) => (
+                      <SelectItem key={patient.id} value={String(patient.id)}>
+                        {patient.fullName} — карта №{patient.medicalCardNumber}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.patientId && <p className="text-destructive text-sm">{errors.patientId}</p>}
               </div>
 
-              <div>
-                <label htmlFor="appointment-diagnosis" className="mb-2 block text-sm font-medium text-slate-700">
-                  {APPOINTMENT_FORM_LABELS.diagnosis}
-                </label>
-
-                <select
-                  id="appointment-diagnosis"
+              <div className="space-y-2">
+                <Label htmlFor="appointment-diagnosis">{APPOINTMENT_FORM_LABELS.diagnosis}</Label>
+                <Select
                   value={values.diagnosisId}
-                  onChange={(event) => updateField('diagnosisId', event.target.value)}
-                  className={fieldClassName}
-                  required
+                  onValueChange={(value) => {
+                    if (value !== null) {
+                      updateField('diagnosisId', value);
+                    }
+                  }}
                 >
-                  <option value="">Выберите диагноз</option>
-                  {references.diagnoses.map((diagnosis) => (
-                    <option key={diagnosis.id} value={diagnosis.id}>
-                      {diagnosis.code} — {diagnosis.name}
-                    </option>
-                  ))}
-                </select>
-
-                {errors.diagnosisId && <p className="mt-1.5 text-sm text-red-600">{errors.diagnosisId}</p>}
+                  <SelectTrigger
+                    id="appointment-diagnosis"
+                    className="w-full"
+                    aria-invalid={Boolean(errors.diagnosisId)}
+                  >
+                    <SelectValue placeholder="Выберите диагноз" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {references.diagnoses.map((diagnosis) => (
+                      <SelectItem key={diagnosis.id} value={String(diagnosis.id)}>
+                        {diagnosis.code} — {diagnosis.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.diagnosisId && <p className="text-destructive text-sm">{errors.diagnosisId}</p>}
               </div>
 
-              <div>
-                <label htmlFor="appointment-cost" className="mb-2 block text-sm font-medium text-slate-700">
-                  {APPOINTMENT_FORM_LABELS.cost}
-                </label>
-
-                <input
+              <div className="space-y-2">
+                <Label htmlFor="appointment-cost">{APPOINTMENT_FORM_LABELS.cost}</Label>
+                <Input
                   id="appointment-cost"
                   type="number"
                   min={0}
                   step="0.01"
                   value={values.cost}
                   onChange={(event) => updateField('cost', event.target.value)}
-                  className={fieldClassName}
                   required
+                  aria-invalid={Boolean(errors.cost)}
                 />
-
-                {errors.cost && <p className="mt-1.5 text-sm text-red-600">{errors.cost}</p>}
+                {errors.cost && <p className="text-destructive text-sm">{errors.cost}</p>}
               </div>
             </div>
 
-            <div>
-              <label htmlFor="appointment-purpose" className="mb-2 block text-sm font-medium text-slate-700">
-                {APPOINTMENT_FORM_LABELS.purpose}
-              </label>
-
-              <textarea
+            <div className="space-y-2">
+              <Label htmlFor="appointment-purpose">{APPOINTMENT_FORM_LABELS.purpose}</Label>
+              <Textarea
                 id="appointment-purpose"
                 value={values.purpose}
                 onChange={(event) => updateField('purpose', event.target.value)}
-                className={fieldClassName}
                 rows={3}
                 maxLength={500}
                 required
+                aria-invalid={Boolean(errors.purpose)}
               />
-
-              {errors.purpose && <p className="mt-1.5 text-sm text-red-600">{errors.purpose}</p>}
+              {errors.purpose && <p className="text-destructive text-sm">{errors.purpose}</p>}
             </div>
 
             {submitError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-destructive text-sm">
                 {submitError}
               </p>
             )}
 
-            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isSubmitting}
-                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-              >
+            <DialogFooter className="border-0 bg-transparent p-0">
+              <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
                 {APPOINTMENT_FORM_LABELS.cancel}
-              </button>
-
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={
                   isSubmitting ||
-                  isLoadingReferences ||
                   references.doctors.length === 0 ||
                   references.patients.length === 0 ||
                   references.diagnoses.length === 0
                 }
-                className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting
                   ? 'Сохранение...'
                   : isEditing
                     ? APPOINTMENT_FORM_LABELS.submitEdit
                     : APPOINTMENT_FORM_LABELS.submitCreate}
-              </button>
-            </div>
+              </Button>
+            </DialogFooter>
           </form>
         )}
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

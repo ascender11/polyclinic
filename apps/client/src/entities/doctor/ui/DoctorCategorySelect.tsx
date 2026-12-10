@@ -1,3 +1,5 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
+
 import { doctorCategories, doctorCategoryConfig, isDoctorCategory } from '../model/category';
 import type { DoctorCategory } from '../model/types';
 
@@ -7,16 +9,21 @@ interface DoctorCategorySelectProps {
 }
 
 export const DoctorCategorySelect = ({ value, onChange }: DoctorCategorySelectProps) => (
-  <select
-    value={value}
-    onChange={(event) => onChange(isDoctorCategory(event.target.value) ? event.target.value : '')}
-    className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm transition outline-none hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 sm:w-52"
+  <Select
+    value={value || 'all'}
+    onValueChange={(value) => onChange(value === 'all' || !value || !isDoctorCategory(value) ? '' : value)}
   >
-    <option value="">Все категории</option>
-    {doctorCategories.map((category) => (
-      <option key={category} value={category}>
-        {doctorCategoryConfig[category].label}
-      </option>
-    ))}
-  </select>
+    <SelectTrigger className="h-full! w-full sm:w-52">
+      <SelectValue placeholder="Все категории" />
+    </SelectTrigger>
+
+    <SelectContent>
+      <SelectItem value="all">Все категории</SelectItem>
+      {doctorCategories.map((category) => (
+        <SelectItem key={category} value={category}>
+          {doctorCategoryConfig[category].label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
 );
