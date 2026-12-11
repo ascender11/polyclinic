@@ -239,10 +239,19 @@ export class AppointmentsService {
     ]);
 
     return {
-      ...appointment,
-      doctor,
-      patient,
-      diagnosis,
+      ...this.serializeDocument(appointment),
+      doctor: doctor ? this.serializeDocument(doctor) : null,
+      patient: patient ? this.serializeDocument(patient) : null,
+      diagnosis: diagnosis ? this.serializeDocument(diagnosis) : null,
+    };
+  }
+
+  private serializeDocument<T extends { _id: number }>(document: T) {
+    const { _id, ...data } = document;
+
+    return {
+      ...data,
+      id: _id,
     };
   }
 
